@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check required files exist
+        run: |
+          for f in index.html README.md; do
+            if [ ! -f "$f" ]; then
+              echo "Missing required file: $f"
+              exit 1
+            fi
+          done
+          echo "All required files found."
+
+      - name: Check README has a heading
+        run: |
+          grep -qE '^#{1,6} ' README.md || { echo "No heading in README"; exit 1; }
+
+      - name: Check README has a code block
+        run: |
+          grep -q '```' README.md || { echo "No code block in README"; exit 1; }
